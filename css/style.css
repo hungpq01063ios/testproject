@@ -1,0 +1,36 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #111; font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif; }
+#video { display: none; }
+#stage { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: pointer; }
+.hidden { display: none !important; }
+
+#overlay {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #4cc9f0 0%, #7209b7 100%); padding: 16px; z-index: 10;
+}
+#overlay .card {
+  background: #fff; border-radius: 28px; padding: 32px 36px; max-width: 620px; width: 100%;
+  text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.35);
+}
+.logo { font-size: 56px; letter-spacing: 6px; }
+h1 { font-size: 44px; color: #7209b7; margin: 6px 0 10px; font-weight: 900; }
+.lead { font-size: 18px; color: #333; line-height: 1.5; }
+.tips { list-style: none; text-align: left; margin: 18px auto; max-width: 460px; font-size: 16px; color: #444; }
+.tips li { padding: 6px 0; }
+.btns { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+button {
+  font: inherit; font-size: 22px; font-weight: 800; border: 0; border-radius: 18px; padding: 16px 20px; cursor: pointer;
+  transition: transform .1s, box-shadow .1s;
+}
+button:hover:not(:disabled) { transform: translateY(-2px); }
+button:disabled { opacity: .55; cursor: wait; }
+.primary { background: #ef476f; color: #fff; box-shadow: 0 6px 0 #b8325a; }
+.secondary { background: #e9ecef; color: #333; font-size: 17px; box-shadow: 0 4px 0 #c5c9cd; }
+#status { margin-top: 14px; color: #c1121f; font-weight: 700; min-height: 1.2em; }
+.privacy { margin-top: 8px; font-size: 13px; color: #777; }
+
+#help-sim {
+  position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 5;
+  background: rgba(0,0,0,.65); color: #fff; padding: 8px 14px; border-radius: 12px; font-size: 13px;
+  max-width: 96vw; text-align: center; pointer-events: none;
+}
