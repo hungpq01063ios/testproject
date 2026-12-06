@@ -16,7 +16,7 @@ export default {
   sub: 'Vung tay ném trúng đích',
   howTo: ['Vung tay thật nhanh về phía mục tiêu để ném đĩa', 'Bia 🎯 10 điểm • Chim 🐦 20 điểm • Sao 🌟 30 điểm', `Bạn có ${DISCS} chiếc đĩa — ném thật chuẩn nhé!`],
   voice: 'Vung tay thật nhanh để ném đĩa trúng mục tiêu nào!',
-  needsFullBody: false,
+  needsLegs: false,
   create: () => new Disc(),
 };
 

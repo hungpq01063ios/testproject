@@ -12,7 +12,7 @@ export default {
   sub: 'Lên tới số 10 rồi về',
   howTo: ['Ô đơn: co 1 chân lên rồi nhảy lò cò', 'Ô đôi: nhảy bằng cả 2 chân', 'Lên tới ô 10 rồi quay về nhà thật nhanh!'],
   voice: 'Nhảy lò cò nào! Ô đơn thì co một chân, ô đôi thì nhảy hai chân.',
-  needsFullBody: true,
+  needsLegs: true,
   create: () => new Hopscotch(),
 };
 

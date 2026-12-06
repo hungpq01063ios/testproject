@@ -82,6 +82,16 @@ function pickVoice() {
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 
+/** iPhone/iPad chỉ cho đọc nếu lần đọc đầu tiên nằm trong một lần chạm: gọi hàm này trong sự kiện bấm. */
+let voiceUnlocked = false;
+export function unlockVoice() {
+  if (voiceUnlocked || !('speechSynthesis' in window)) return;
+  voiceUnlocked = true;
+  pickVoice();
+  const u = new SpeechSynthesisUtterance(' '); u.volume = 0;
+  speechSynthesis.speak(u);
+}
+
 /** Đọc câu tiếng Việt (chỉ khi máy có giọng tiếng Việt). */
 export function say(text, { interrupt = true } = {}) {
   if (!settings.voice || !viVoice) return;
