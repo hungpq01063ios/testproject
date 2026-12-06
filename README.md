@@ -29,7 +29,7 @@ python3 -m http.server 8000
 Mở `http://localhost:8000`, bấm **📷 Bắt đầu chơi** và cho phép dùng camera.
 
 - **Chạy offline (khuyến nghị cho lớp học):** chạy `./scripts/vendor.sh` một lần (cần `npm` và `curl`) để tải bộ nhận dạng về thư mục `vendor/`. Nếu không có `vendor/`, game tự tải từ CDN.
-- **Đưa lên mạng:** đây là trang tĩnh, có thể đưa lên GitHub Pages, Netlify hoặc Vercel.
+- **Chơi qua link (GitHub Pages):** https://hungpq01063ios.github.io/testproject/ — bật trong *Settings → Pages → Deploy from a branch*. Trên Pages, bộ nhận dạng được tải từ CDN (cần Internet).
 
 ### Mẹo đặt máy
 - Đặt laptop/TV cách bé **2–3 m** để camera thấy cả người (các trò nhảy cần thấy cả cổ chân).
