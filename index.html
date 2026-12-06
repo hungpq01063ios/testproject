@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Bé Vận Động Vui – Trò chơi vận động bằng camera</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <video id="video" playsinline muted></video>
+  <canvas id="stage"></canvas>
+
+  <div id="overlay">
+    <div class="card">
+      <div class="logo">🤸‍♀️🎈🐸🥏</div>
+      <h1>Bé Vận Động Vui</h1>
+      <p class="lead">7 trò chơi vận động dùng camera nhận dạng cơ thể.<br>Không cần tay cầm — chỉ cần <b>nhảy, vươn, chạy</b>!</p>
+      <ul class="tips">
+        <li>📏 Đặt máy cách bé khoảng <b>2–3 mét</b> để thấy cả người</li>
+        <li>💡 Phòng đủ sáng, dọn trống khu vực xung quanh</li>
+        <li>👨‍👩‍👧 Có người lớn trông chừng khi bé nhảy</li>
+      </ul>
+      <div class="btns">
+        <button id="btn-camera" class="primary">📷 Bắt đầu chơi</button>
+        <button id="btn-sim" class="secondary">⌨️ Chế độ thử (không camera)</button>
+      </div>
+      <p id="status"></p>
+      <p class="privacy">🔒 Hình ảnh camera chỉ được xử lý ngay trên máy, không gửi đi đâu cả.</p>
+    </div>
+  </div>
+
+  <div id="help-sim" class="hidden">
+    <b>Chế độ thử</b> · Chuột: tay phải (Shift: tay trái, vẩy nhanh = ném) · Space: nhảy · ↓: ngồi xổm ·
+    Q/E: co chân · R: chạy tại chỗ · M: nhảy múa · 1–7: tư thế tay · Esc: menu · K: ẩn/hiện khung xương
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
