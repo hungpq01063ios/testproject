@@ -34,7 +34,7 @@ Mở `http://localhost:8000`, bấm **📷 Bắt đầu chơi** và cho phép d�
 ### Mẹo đặt máy
 - Đặt laptop/TV cách bé **2–3 m** để camera thấy cả người (các trò nhảy cần thấy cả cổ chân).
 - Phòng đủ sáng, không đứng ngược sáng, dọn trống khu vực xung quanh.
-- Nút ⚙️ ở góc menu: bật/tắt âm thanh 🔊, giọng đọc 🗣️, khung xương 🦴. `Esc` để về menu.
+- Các nút nhỏ ở góc phải dưới màn hình menu: bật/tắt âm thanh 🔊, giọng đọc 🗣️, khung xương 🦴. `Esc` để về menu.
 
 ## Chế độ thử (không camera)
 
