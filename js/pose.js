@@ -40,7 +40,7 @@ export async function createLandmarker(onStatus = () => {}) {
         return await vision.PoseLandmarker.createFromOptions(fileset, {
           baseOptions: { modelAssetPath, delegate },
           runningMode: 'VIDEO',
-          numPoses: 1,
+          numPoses: 4, // nhận nhiều người để khoá đúng người chơi / chơi 2 người
           minPoseDetectionConfidence: 0.5,
           minPosePresenceConfidence: 0.5,
           minTrackingConfidence: 0.5,
@@ -113,9 +113,16 @@ export class Pose {
   upperBodyVisible() {
     return this.ok && [LM.NOSE, LM.L_SH, LM.R_SH].every(i => this.vis(i) && this.inScreen(i));
   }
-  fullBodyVisible() {
-    return this.ok && [LM.NOSE, LM.L_SH, LM.R_SH, LM.L_HIP, LM.R_HIP, LM.L_KN, LM.R_KN, LM.L_AN, LM.R_AN]
+  /** Thấy từ đầu tới đầu gối là đủ chơi (không bắt buộc thấy cổ chân → đứng gần camera hơn). */
+  legsVisible() {
+    return this.ok && [LM.NOSE, LM.L_SH, LM.R_SH, LM.L_HIP, LM.R_HIP, LM.L_KN, LM.R_KN]
       .every(i => this.vis(i, 0.45) && this.inScreen(i, 10));
+  }
+  anklesVisible() { return this.vis(LM.L_AN, 0.5) && this.vis(LM.R_AN, 0.5) && this.inScreen(LM.L_AN) && this.inScreen(LM.R_AN); }
+  /** Độ cao "mặt đất" dưới chân: cổ chân nếu thấy, nếu không thì ước lượng từ đầu gối. */
+  groundY() {
+    if (this.anklesVisible()) return (this.pts[LM.L_AN].y + this.pts[LM.R_AN].y) / 2;
+    return (this.pts[LM.L_KN].y + this.pts[LM.R_KN].y) / 2 + this.scale * 0.85;
   }
   /** Các điểm "bàn tay" dùng để chạm (ưu tiên ngón trỏ, rồi cổ tay). */
   hands(th = 0.4) {

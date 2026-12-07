@@ -2,8 +2,8 @@
 import { roundRect, outlineText, emoji, FONT } from './fx.js';
 
 export class DwellButton {
-  constructor({ label, icon = '', color = '#4361ee', action, dwell = 1.3, sub = '' }) {
-    Object.assign(this, { label, icon, color, action, dwell, sub });
+  constructor({ label, icon = '', color = '#4361ee', action, dwell = 1.3, sub = '', id = null }) {
+    Object.assign(this, { label, icon, color, action, dwell, sub, id });
     this.x = this.y = this.w = this.h = 0; this.progress = 0; this.hover = false; this.cool = 0;
   }
   set(x, y, w, h) { Object.assign(this, { x, y, w, h }); return this; }

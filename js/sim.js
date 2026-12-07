@@ -1,7 +1,9 @@
 // Chế độ thử không cần camera: một "người que" điều khiển bằng chuột + bàn phím.
 // Chuột: tay phải đi theo con trỏ (vẩy nhanh để ném đĩa). Shift + chuột: tay trái.
 // Phím: Space nhảy | ↓ ngồi xổm | Q/E co chân trái/phải | R chạy tại chỗ | M nhảy múa
-//       1 tay buông, 2 giơ tay, 3 chữ T, 4 chữ Y, 5 ngôi sao, 6 tay chạm đầu, 7 siêu nhân
+//       1 tay buông, 2 giơ tay, 3 chữ T, 4 chữ Y, 5 ngôi sao, 6 tay chạm đầu, 7 siêu nhân,
+//       8 người máy, 9 tay trong giơ cao (đập tay), 0 tay chạm gối, H nắm tay bạn, J cầu vồng | Z dạng chân | X chạm gối chéo
+//       I: thêm/bớt "bạn chen vào" (chế độ 1 người) | 2 người: người thứ hai làm động tác đối xứng
 
 // Toạ độ chuẩn hoá theo màn hình đã lật gương (x tăng sang phải màn hình), khung 16:9.
 const BASE = {
@@ -17,13 +19,21 @@ const ARMS = {
   Y: { 13: [0.41, 0.22], 14: [0.59, 0.22], 15: [0.37, 0.13], 16: [0.63, 0.13] },
   head: { 13: [0.42, 0.22], 14: [0.58, 0.22], 15: [0.475, 0.14], 16: [0.525, 0.14] },
   super: { 13: [0.43, 0.42], 14: [0.555, 0.2], 15: [0.465, 0.53], 16: [0.56, 0.08] },
+  robot: { 13: [0.39, 0.3], 14: [0.61, 0.3], 15: [0.39, 0.17], 16: [0.61, 0.17] },
+  inner: { 14: [0.61, 0.18], 16: [0.68, 0.08] },
+  hold: { 13: [0.39, 0.3], 15: [0.33, 0.3], 14: [0.62, 0.32], 16: [0.7, 0.33] },
+  rainbow: { 13: [0.47, 0.2], 15: [0.52, 0.1], 14: [0.58, 0.2], 16: [0.62, 0.1] },
+  knees: { 13: [0.45, 0.5], 14: [0.55, 0.5], 15: [0.472, 0.69], 16: [0.528, 0.69] },
 };
+
+const MIRROR = { 1: 4, 4: 1, 2: 5, 5: 2, 3: 6, 6: 3, 7: 8, 8: 7, 9: 10, 10: 9 };
+for (let i = 11; i <= 32; i += 2) { MIRROR[i] = i + 1; MIRROR[i + 1] = i; }
 
 export class Sim {
   constructor(canvas) {
     this.keys = new Set(); this.arms = 'down'; this.star = false;
     this.mouse = null; this.mouseT = -9; this.shift = false;
-    this.jumpT = -9; this.runT = 0; this.running = false; this.dancing = false; this.t = 0;
+    this.jumpT = -9; this.runT = 0; this.running = false; this.dancing = false; this.t = 0; this.wide = false; this.cross = false; this.intruder = false;
     this.canvas = canvas; this.rect = null;
     this._kd = e => this.onKey(e, true); this._ku = e => this.onKey(e, false);
     this._mm = e => { this.mouse = { x: e.clientX, y: e.clientY }; this.mouseT = this.t; this.shift = e.shiftKey; };
@@ -37,23 +47,46 @@ export class Sim {
       if (k === ' ') { if (this.t - this.jumpT > 0.5) this.jumpT = this.t; e.preventDefault(); }
       if (k === 'r') this.running = !this.running;
       if (k === 'm') this.dancing = !this.dancing;
-      const map = { 1: 'down', 2: 'up', 3: 'T', 4: 'Y', 6: 'head', 7: 'super' };
-      if (map[k]) { this.arms = map[k]; this.star = false; }
+      const map = { 1: 'down', 2: 'up', 3: 'T', 4: 'Y', 6: 'head', 7: 'super', 8: 'robot', 9: 'inner', 0: 'knees', h: 'hold', j: 'rainbow' };
+      if (map[k]) { this.arms = map[k]; this.star = false; this.cross = false; }
+      if (k === 'z') this.wide = !this.wide;
+      if (k === 'x') { this.cross = !this.cross; this.arms = 'down'; }
+      if (k === 'i') this.intruder = !this.intruder;
       if (k === '5') { this.arms = 'Y'; this.star = true; }
       this.keys.add(k);
     } else this.keys.delete(k);
     if (k === 'arrowdown') e.preventDefault();
   }
 
-  /** Trả về 33 điểm chuẩn hoá theo khung video (chưa lật), như MediaPipe. */
-  landmarks(t, rect) {
+  /** Danh sách người (mỗi người 33 điểm chuẩn hoá theo khung video, chưa lật) như MediaPipe. */
+  detections(t, rect, count = 1) {
     this.t = t; this.rect = rect;
+    if (count === 2) return [this.toRaw(this.figure(t, rect, -0.22), -0.22, false), this.toRaw(this.figure(t, rect, -0.22), 0.22, true)];
+    const out = [this.toRaw(this.figure(t, rect, 0), 0, false)];
+    if (this.intruder) { const P = this.figure(t, rect, 0, true); out.push(this.toRaw(P, 0.3 + Math.sin(t * 1.5) * 0.08, false)); }
+    return out;
+  }
+
+  toRaw(P, dx, mirror) {
+    const out = [];
+    for (let i = 0; i < 33; i++) {
+      const src = mirror ? MIRROR[i] ?? i : i; // soi gương: đổi bên trái/phải
+      const v = P[src] || P[0];
+      const x = (mirror ? 1 - v[0] : v[0]) + dx;
+      out.push({ x: 1 - x + (Math.random() - 0.5) * 0.001, y: v[1] + (Math.random() - 0.5) * 0.001, visibility: P[src] ? 0.99 : 0.3 });
+    }
+    return out;
+  }
+
+  /** Dáng người que (toạ độ màn hình đã lật, người đứng giữa). plain = bạn chen vào, chỉ nhún nhảy. */
+  figure(t, rect, dx = 0, plain = false) {
     const P = {};
     for (const [i, v] of Object.entries(BASE)) P[i] = [v[0], v[1]];
+    if (plain) { for (const i in P) P[i][1] += Math.abs(Math.sin(t * 6)) * -0.03; P[15][1] -= 0.2; P[16][1] -= 0.25; return P; }
     if (ARMS[this.arms]) Object.entries(ARMS[this.arms]).forEach(([i, v]) => { P[i] = [v[0], v[1]]; });
     P[19] = [P[15][0], P[15][1] + 0.03]; P[20] = [P[16][0], P[16][1] + 0.03];
 
-    if (this.star) {
+    if (this.star || this.wide) {
       P[25] = [0.45, 0.7]; P[26] = [0.55, 0.7]; P[27] = [0.42, 0.86]; P[28] = [0.58, 0.86];
       P[31] = [0.41, 0.885]; P[32] = [0.59, 0.885];
     }
@@ -61,7 +94,8 @@ export class Sim {
       const [kn, an, ft] = side ? [26, 28, 32] : [25, 27, 31];
       P[kn][1] -= 0.08 * k; P[an][1] -= 0.16 * k; P[ft][1] -= 0.16 * k;
     };
-    if (this.keys.has('q')) lift(0, 1);
+    if (this.keys.has('q') || this.cross) lift(0, 1);
+    if (this.cross) { P[16] = [P[25][0] + 0.01, P[25][1] + 0.01]; P[14] = [0.53, 0.45]; P[20] = [P[16][0], P[16][1] + 0.02]; }
     if (this.keys.has('e')) lift(1, 1);
     if (this.running) { this.runT += 1 / 60; const s = Math.sin(this.runT * 16); lift(s > 0 ? 0 : 1, Math.abs(s)); }
 
@@ -86,17 +120,12 @@ export class Sim {
     }
     // chuột điều khiển tay
     if (this.mouse && rect && t - this.mouseT < 1.5) {
-      const mx = (this.mouse.x - rect.x) / rect.w, my = (this.mouse.y - rect.y) / rect.h;
+      const mx = (this.mouse.x - rect.x) / rect.w - dx, my = (this.mouse.y - rect.y) / rect.h;
       const [sh, el, wr, ix] = this.shift ? [11, 13, 15, 19] : [12, 14, 16, 20];
       P[wr] = [mx, my]; P[ix] = [mx, my + 0.02];
       P[el] = [(P[sh][0] + mx) / 2 + (this.shift ? -0.02 : 0.02), (P[sh][1] + my) / 2 + 0.03];
     }
 
-    const out = [];
-    for (let i = 0; i < 33; i++) {
-      const v = P[i] || P[0];
-      out.push({ x: 1 - v[0] + (Math.random() - 0.5) * 0.001, y: v[1] + (Math.random() - 0.5) * 0.001, visibility: P[i] ? 0.99 : 0.3 });
-    }
-    return out;
+    return P;
   }
 }

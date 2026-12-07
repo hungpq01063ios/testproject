@@ -9,7 +9,7 @@ export default {
   sub: 'Nhảy qua gỗ, cúi né chim',
   howTo: ['🪵 Khúc gỗ lăn tới: bật NHẢY thật cao!', '🦅 Chim bay tới: NGỒI XỔM xuống để né', 'Bạn có 3 trái tim ❤️ — cố gắng lên!'],
   voice: 'Khúc gỗ tới thì nhảy, chim bay tới thì ngồi xuống nhé!',
-  needsFullBody: true,
+  needsLegs: true,
   create: () => new Obstacle(),
 };
 
@@ -51,7 +51,7 @@ class Obstacle {
 
   draw(g, c) {
     const { W, H, pose } = c;
-    const ankleY = pose.ok && pose.vis(LM.L_AN, 0.3) ? (pose.p(LM.L_AN).y + pose.p(LM.R_AN).y) / 2 : H * 0.85;
+    const ankleY = pose.ok ? Math.min(H - 10, pose.groundY()) : H * 0.85;
     const headY = pose.ok ? pose.p(LM.NOSE).y : H * 0.25;
     const sz = Math.max(60, pose.ok ? pose.scale * 0.8 : H * 0.1);
     // mặt đất
