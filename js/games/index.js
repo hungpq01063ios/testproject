@@ -5,5 +5,6 @@ import redlight from './redlight.js';
 import copypose from './copypose.js';
 import obstacle from './obstacle.js';
 import race from './race.js';
+import adventure from './platformer.js';
 
-export default [balloon, hopscotch, disc, redlight, copypose, obstacle, race];
+export default [adventure, balloon, hopscotch, disc, redlight, copypose, obstacle, race];

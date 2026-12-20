@@ -3,10 +3,11 @@
 Game vận động cho trẻ em chơi bằng **camera nhận dạng cơ thể**: không cần tay cầm, chỉ cần nhảy, vươn tay, chạy tại chỗ.
 Chạy hoàn toàn trên trình duyệt. Hình ảnh camera **được xử lý ngay trên máy**, không gửi đi đâu cả. Nhận dạng tư thế dùng MediaPipe Pose Landmarker (33 điểm khớp).
 
-## 7 trò chơi
+## 8 trò chơi
 
 | Trò | Vận động | 2 người |
 |---|---|---|
+| 🦊 **Cáo Nhỏ Phiêu Lưu** *(mới)* | Game đi cảnh 3 màn (Đồng Cỏ → Rừng Cổ Thụ → Núi Tuyết): **chạy tại chỗ** để Cáo chạy, **bật nhảy** (hoặc giơ 2 tay) qua hố, thùng gỗ, bụi gai, **ngồi xổm** né dơi, **vung tay** ném sao ✨ hạ ốc sên. Nhặt trái cây, cờ 🚩 lưu điểm | – |
 | 🎈 **Bóng Bay Lung Linh** | Bóng hiện **quanh người chơi**, ở chỗ phải vươn tay mới tới. Bóng ⚽ sát đất phải **co chân đá** mới trúng. Tránh mây sấm ⛈️ | ✅ Thi đấu: mỗi bạn đập bóng có viền màu của mình |
 | 🐸 **Nhảy Lò Cò** | Ô đơn nhảy 1 chân, ô đôi nhảy 2 chân, lên tới ô 10 rồi quay về | – |
 | 🥏 **Ném Đĩa Bay** | Vung tay thật nhanh để ném đĩa trúng bia, chim, sao | – |
@@ -39,7 +40,7 @@ Mở `http://localhost:8000`, bấm **📷 Bắt đầu chơi** và cho phép d�
 ### Mẹo đặt máy
 - Đứng cách máy khoảng **1,5–2 m**: chỉ cần camera thấy **từ đầu tới đầu gối**, không bắt buộc thấy bàn chân. Game hiện trọn khung hình camera, không cắt mép.
 - Phòng đủ sáng, không đứng ngược sáng, dọn trống khu vực xung quanh.
-- Các nút nhỏ ở góc phải dưới màn hình menu: bật/tắt âm thanh 🔊, giọng đọc 🗣️, khung xương 🦴. `Esc` để về menu.
+- Các nút nhỏ ở menu (chế độ 1 người: giữa phía trên, ngay dưới tiêu đề; 2 người: giữa phía dưới): chọn 1/2 người, bật/tắt âm thanh 🔊, giọng đọc 🗣️, khung xương 🦴. `Esc` để về menu.
 
 ## Chế độ thử (không camera)
 
@@ -69,6 +70,12 @@ js/audio.js       âm thanh tổng hợp (WebAudio) + giọng đọc
 js/fx.js, ui.js   hiệu ứng, nút chọn bằng tay
 js/games/*.js     mỗi trò là một module: { meta, players: [1, 2], create(n) → { update, draw, hud, stars } }
 ```
+
+### Cáo Nhỏ Phiêu Lưu – thiết kế cho bé
+- Cáo **tự dừng** trước hố, bụi gai và khi dơi bay tới, chờ bé làm đúng động tác (không bị rơi oan).
+- Nhắc bằng chữ + giọng đọc: "Nhảy lên!", "Cúi xuống!", "Chạy tại chỗ để đi tiếp!".
+- 3 tim ❤️; rơi hố thì quay lại cờ 🚩 gần nhất. Game vẽ toàn màn hình, có khung camera nhỏ ở góc để bé thấy mình.
+- Nhân vật, màn chơi và hình vẽ là sáng tác riêng (không dùng nhân vật/hình ảnh của game khác).
 
 Muốn thêm trò mới: tạo file trong `js/games/`, rồi khai báo trong `js/games/index.js`.
 Các ngưỡng nhận dạng (độ cao nhảy, độ co chân, tốc độ ném…) là hằng số ở đầu `body.js` và từng file game. Có thể chỉnh lại sau khi cho bé chơi thử.
