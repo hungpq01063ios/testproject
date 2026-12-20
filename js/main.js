@@ -107,13 +107,16 @@ function layout() {
     if (!two) {
       // 1 người: thẻ xếp 2 bên, chừa khoảng giữa cho người chơi đứng (tay để xuôi không chọn nhầm)
       const colW = Math.min(W * 0.3, 340), gap = Math.max(10, H * 0.018);
-      const top = H * 0.17, rows = 4, cardH = Math.min((H * 0.95 - top - gap * (rows - 1)) / rows, colW * 0.75);
+      const top = H * 0.15 + s * 0.8 + 12, rows = 4, cardH = Math.min((H * 0.95 - top - gap * (rows - 1)) / rows, colW * 0.75);
       app.buttons = GAMES.map((m, i) => {
         const left = i < 4, r = left ? i : i - 4;
         return card(m, left ? pad : W - pad - colW, top + r * (cardH + gap), colW, cardH);
       });
-      x0 = W - pad - colW; y0 = H * 0.95 - s;
-      modeBtn.set(x0, y0 - s - 12, colW, s);
+      // nút chế độ + cài đặt: dải nhỏ phía trên giữa (tay buông xuôi không với tới)
+      const sm = s * 0.8, total = 210 + 3 * (sm + 10);
+      x0 = W / 2 - total / 2 + 220; y0 = H * 0.15;
+      modeBtn.set(W / 2 - total / 2, y0, 210, sm);
+      Object.values(settingBtns).forEach(b => { b.w = b.h = sm; });
     } else {
       // 2 người: hai bạn đứng hai bên → thẻ xếp thành hàng phía TRÊN, phải giơ tay mới chọn
       const list = GAMES.filter(m => supports(m)), gap = W * 0.015;
@@ -123,7 +126,8 @@ function layout() {
       modeBtn.set(W / 2 - 130, y0 - s - 12, 260, s);
     }
     app.buttons.push(modeBtn);
-    Object.values(settingBtns).forEach((b, i) => { b.set(x0 + i * (s + 10), y0, s, s); b.dwell = 1.5; app.buttons.push(b); });
+    const ss = two ? s : s * 0.8;
+    Object.values(settingBtns).forEach((b, i) => { b.set(x0 + i * (ss + 10), y0, ss, ss); b.dwell = 1.5; app.buttons.push(b); });
   } else if (app.state === 'intro' || app.state === 'result') {
     // 1 người: nút ở hai bên ngang người; 2 người: nút ở hai góc trên (tay buông xuôi không chạm nhầm)
     const bw = Math.min(W * 0.2, 240), bh = Math.min(90, H * 0.12), y = two ? H * 0.06 : H * 0.44;
@@ -216,12 +220,13 @@ function frame(now) {
   // 3) Vẽ
   const sh = app.fx.shake > 0 ? (Math.random() - 0.5) * 18 * app.fx.shake / 0.35 : 0;
   g.save(); g.translate(sh, sh * 0.6);
-  drawBackground(rect);
+  const full = app.state === 'play' && app.meta?.fullscreen; // game tự vẽ cả màn hình
+  if (!full) drawBackground(rect);
   if (nPlayers() === 2 && app.state !== 'start') drawDivider();
-  for (const p of act) if (p.pose.ok && (app.showSkeleton || app.state !== 'play')) drawSkeleton(p);
+  if (!full) for (const p of act) if (p.pose.ok && (app.showSkeleton || app.state !== 'play')) drawSkeleton(p);
   if (app.state === 'menu') drawMenu();
   if (app.state === 'intro') drawIntro();
-  if (app.state === 'play') { app.game.draw(g, ctx); drawHud(); }
+  if (app.state === 'play') { app.game.draw(g, ctx); if (app.meta.pip) drawPip(rect, ctx.top); drawHud(); }
   if (app.state === 'result') drawResult();
   for (const b of app.buttons) b.draw(g, app.t);
   if (app.state !== 'play' && app.state !== 'start') for (const c of cursors) drawCursor(g, c, Math.max(0, ...app.buttons.filter(b => b.contains(c)).map(b => b.progress)), app.t);
@@ -262,6 +267,20 @@ function drawBackground(rect) {
     g.fillStyle = grd; g.fillRect(0, 0, W, H);
     for (let i = 0; i < 5; i++) emoji(g, '☁️', ((app.t * 20 + i * 400) % (W + 300)) - 150, H * (0.08 + (i % 3) * 0.1), 80 + (i % 2) * 30);
   }
+}
+
+/** Khung camera nhỏ ở góc phải (cho game vẽ toàn màn hình): bé vẫn thấy mình và khung xương. */
+function drawPip(rect, top) {
+  const pw = Math.min(app.W * 0.2, 260), k = pw / rect.w, ph = rect.h * k, px = app.W - pw - 16, py = top;
+  g.save();
+  roundRect(g, px, py, pw, ph, 14); g.clip();
+  g.translate(px - rect.x * k, py - rect.y * k); g.scale(k, k);
+  if (app.mode === 'camera' && video.readyState >= 2) {
+    g.save(); g.translate(rect.x + rect.w, rect.y); g.scale(-1, 1); g.drawImage(video, 0, 0, rect.w, rect.h); g.restore();
+  } else { g.fillStyle = '#2b2d42'; g.fillRect(rect.x, rect.y, rect.w, rect.h); }
+  for (const p of app.players.active) if (p.pose.ok) drawSkeleton(p);
+  g.restore();
+  roundRect(g, px, py, pw, ph, 14); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke();
 }
 
 function drawDivider() {
